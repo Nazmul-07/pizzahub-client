@@ -99,7 +99,10 @@ export async function apiRequest<T>(
       headers,
       body: requestBody,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw err;
+    }
     throw new ApiError(
       "Unable to reach the PizzaHub server. Please check your connection and try again.",
       0,
@@ -148,8 +151,9 @@ function getDefaultErrorMessage(status: number): string {
 
 export const api = {
   menu: {
-    list: (params?: MenuQueryParams) =>
+    list: (params?: MenuQueryParams, options?: { signal?: AbortSignal }) =>
       apiRequest<PaginatedResponse<MenuItem>>("/api/menu-items", {
+        signal: options?.signal,
         query: params
           ? {
               search: params.search,
