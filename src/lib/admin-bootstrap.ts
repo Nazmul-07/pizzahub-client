@@ -82,19 +82,31 @@ async function runAdminBootstrap(): Promise<AdminBootstrapResult> {
     throw error;
   }
 
-  const updateResult = await users.updateOne(buildUserIdFilter(createdUserId), {
-    $set: {
-      role: "admin",
-      isBlocked: false,
-      updatedAt: new Date(),
-    },
-  });
-
-  if (updateResult.matchedCount !== 1) {
-    await cleanupPartialUser(createdUserId);
-    throw new Error(
-      "Admin user role assignment failed: created user record could not be verified.",
+  try {
+    const updateResult = await users.updateOne(
+      buildUserIdFilter(createdUserId),
+      {
+        $set: {
+          role: "admin",
+          isBlocked: false,
+          updatedAt: new Date(),
+        },
+      },
     );
+
+    if (updateResult.matchedCount !== 1) {
+      throw new Error(
+        "Admin user role assignment failed: created user record could not be verified.",
+      );
+    }
+  } catch (error) {
+    try {
+      await cleanupPartialUser(createdUserId);
+    } catch (cleanupError) {
+      console.error("Admin bootstrap cleanup failed:", cleanupError);
+    }
+
+    throw error;
   }
 
   return { created: true, email };

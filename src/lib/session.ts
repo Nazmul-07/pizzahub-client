@@ -12,7 +12,9 @@ export async function getServerSession() {
 export function getDashboardPathForRole(role?: string | null): string {
   if (role === "admin") return "/admin";
   if (role === "vendor") return "/vendor";
-  return "/customer";
+  if (role === "customer") return "/customer";
+
+  return "/login?error=invalid-role";
 }
 
 export function isAllowedRole(
