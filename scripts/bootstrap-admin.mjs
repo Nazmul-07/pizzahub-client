@@ -37,16 +37,14 @@ async function run() {
 
   const existing = await users.findOne({ email: adminEmail });
   if (existing) {
-    if (existing.role !== "admin") {
-      await users.updateOne(
-        { _id: existing._id },
-        { $set: { role: "admin", isBlocked: false, updatedAt: new Date() } },
-      );
-      console.log(`Updated existing user (${adminEmail}) to admin role.`);
-    } else {
+    if (existing.role === "admin") {
       console.log(`Admin account already exists (${adminEmail}). No changes made.`);
+      return;
     }
-    return;
+
+    throw new Error(
+      `Cannot bootstrap admin: an account with email ${adminEmail} already exists with non-admin role "${String(existing.role ?? "unknown")}".`,
+    );
   }
 
   const auth = betterAuth({
@@ -84,9 +82,18 @@ async function run() {
     ? { $or: [{ _id: new ObjectId(result.user.id) }, { id: result.user.id }] }
     : { id: result.user.id };
 
-  await users.updateOne(filter, {
+  const updateResult = await users.updateOne(filter, {
     $set: { role: "admin", isBlocked: false, updatedAt: new Date() },
   });
+
+  if (updateResult.matchedCount !== 1) {
+    await Promise.all([
+      db.collection("sessions").deleteMany({ userId: result.user.id }),
+      db.collection("accounts").deleteMany({ userId: result.user.id }),
+      users.deleteOne(filter),
+    ]);
+    throw new Error("Admin user role assignment could not be verified.");
+  }
 
   console.log(`Admin account created successfully (${adminEmail}).`);
 }

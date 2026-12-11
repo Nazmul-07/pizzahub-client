@@ -7,6 +7,20 @@ type PublicRole = (typeof ALLOWED_PUBLIC_ROLES)[number];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function buildUserIdFilter(userId: string) {
+  return ObjectId.isValid(userId)
+    ? { $or: [{ _id: new ObjectId(userId) }, { id: userId }] }
+    : { id: userId };
+}
+
+async function cleanupPartialRegistration(userId: string) {
+  await Promise.all([
+    authDb.collection("sessions").deleteMany({ userId }),
+    authDb.collection("accounts").deleteMany({ userId }),
+    authDb.collection("users").deleteOne(buildUserIdFilter(userId)),
+  ]);
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -27,7 +41,11 @@ export async function POST(request: Request) {
 
   const { name, email, password, role } = body as Record<string, unknown>;
 
-  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
+  if (
+    typeof name !== "string" ||
+    name.trim().length < 2 ||
+    name.trim().length > 100
+  ) {
     return NextResponse.json(
       { success: false, message: "Name must be between 2 and 100 characters" },
       { status: 400 },
@@ -41,9 +59,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+  if (
+    typeof password !== "string" ||
+    password.length < 8 ||
+    password.length > 128
+  ) {
     return NextResponse.json(
-      { success: false, message: "Password must be between 8 and 128 characters" },
+      {
+        success: false,
+        message: "Password must be between 8 and 128 characters",
+      },
       { status: 400 },
     );
   }
@@ -69,6 +94,10 @@ export async function POST(request: Request) {
   const trimmedName = name.trim();
   const validatedRole = role as PublicRole;
 
+  let createdUserId: string | null = null;
+  let createdUserName = trimmedName;
+  let createdUserEmail = normalizedEmail;
+
   try {
     const result = await auth.api.signUpEmail({
       body: {
@@ -85,38 +114,57 @@ export async function POST(request: Request) {
       );
     }
 
-    const userFilter = ObjectId.isValid(result.user.id)
-      ? {
-          $or: [
-            { _id: new ObjectId(result.user.id) },
-            { id: result.user.id },
-          ],
-        }
-      : { id: result.user.id };
+    createdUserId = result.user.id;
+    createdUserName = result.user.name;
+    createdUserEmail = result.user.email;
 
-    await authDb.collection("users").updateOne(userFilter, {
-      $set: {
-        role: validatedRole,
-        isBlocked: false,
-        ...(validatedRole === "vendor" ? { subscriptionPlan: "free" } : {}),
-        updatedAt: new Date(),
-      },
-    });
+    const updateResult = await authDb
+      .collection("users")
+      .updateOne(buildUserIdFilter(createdUserId), {
+        $set: {
+          role: validatedRole,
+          isBlocked: false,
+          ...(validatedRole === "vendor" ? { subscriptionPlan: "free" } : {}),
+          updatedAt: new Date(),
+        },
+      });
+
+    if (updateResult.matchedCount !== 1) {
+      await cleanupPartialRegistration(createdUserId);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to assign account role. Registration was rolled back.",
+        },
+        { status: 500 },
+      );
+    }
 
     return NextResponse.json(
       {
         success: true,
         message: "Account created successfully",
         user: {
-          id: result.user.id,
-          name: result.user.name,
-          email: result.user.email,
+          id: createdUserId,
+          name: createdUserName,
+          email: createdUserEmail,
           role: validatedRole,
         },
       },
       { status: 201 },
     );
   } catch (error) {
+    if (createdUserId) {
+      await cleanupPartialRegistration(createdUserId).catch(() => null);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to finalize account setup. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+
     const message =
       error &&
       typeof error === "object" &&

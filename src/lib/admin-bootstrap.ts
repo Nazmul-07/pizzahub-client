@@ -7,13 +7,24 @@ export interface AdminBootstrapResult {
   email: string;
 }
 
-/**
- * Idempotently provisions the initial admin account using server-only
- * environment variables (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`)
- * and Better Auth's server-side user creation API so passwords are
- * securely hashed.
- */
-export async function ensureAdminUser(): Promise<AdminBootstrapResult> {
+let inFlightBootstrap: Promise<AdminBootstrapResult> | null = null;
+
+function buildUserIdFilter(userId: string) {
+  return ObjectId.isValid(userId)
+    ? { $or: [{ _id: new ObjectId(userId) }, { id: userId }] }
+    : { id: userId };
+}
+
+async function cleanupPartialUser(userId: string) {
+  const filter = buildUserIdFilter(userId);
+  await Promise.all([
+    authDb.collection("sessions").deleteMany({ userId }),
+    authDb.collection("accounts").deleteMany({ userId }),
+    authDb.collection("users").deleteOne(filter),
+  ]);
+}
+
+async function runAdminBootstrap(): Promise<AdminBootstrapResult> {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   const name = process.env.ADMIN_NAME?.trim() || "PizzaHub Admin";
@@ -32,34 +43,46 @@ export async function ensureAdminUser(): Promise<AdminBootstrapResult> {
   const existingUser = await users.findOne({ email });
 
   if (existingUser) {
-    if (existingUser.role !== "admin") {
-      await users.updateOne(
-        { _id: existingUser._id },
-        { $set: { role: "admin", isBlocked: false, updatedAt: new Date() } },
+    if (existingUser.role === "admin") {
+      return { created: false, email };
+    }
+
+    throw new Error(
+      `Cannot bootstrap admin: an account with email ${email} already exists with non-admin role "${String(existingUser.role ?? "unknown")}".`,
+    );
+  }
+
+  let createdUserId: string | undefined;
+
+  try {
+    const result = await auth.api.signUpEmail({
+      body: {
+        name,
+        email,
+        password,
+      },
+    });
+
+    if (!result?.user?.id) {
+      throw new Error("Failed to create admin user via Better Auth");
+    }
+
+    createdUserId = result.user.id;
+  } catch (error) {
+    // Handle concurrent cross-process bootstrap race safely
+    const racedUser = await users.findOne({ email });
+    if (racedUser) {
+      if (racedUser.role === "admin") {
+        return { created: false, email };
+      }
+      throw new Error(
+        `Cannot bootstrap admin: an account with email ${email} already exists with non-admin role "${String(racedUser.role ?? "unknown")}".`,
       );
     }
-    return { created: false, email };
+    throw error;
   }
 
-  const result = await auth.api.signUpEmail({
-    body: {
-      name,
-      email,
-      password,
-    },
-  });
-
-  if (!result?.user?.id) {
-    throw new Error("Failed to create admin user via Better Auth");
-  }
-
-  const userFilter = ObjectId.isValid(result.user.id)
-    ? {
-        $or: [{ _id: new ObjectId(result.user.id) }, { id: result.user.id }],
-      }
-    : { id: result.user.id };
-
-  await users.updateOne(userFilter, {
+  const updateResult = await users.updateOne(buildUserIdFilter(createdUserId), {
     $set: {
       role: "admin",
       isBlocked: false,
@@ -67,5 +90,30 @@ export async function ensureAdminUser(): Promise<AdminBootstrapResult> {
     },
   });
 
+  if (updateResult.matchedCount !== 1) {
+    await cleanupPartialUser(createdUserId);
+    throw new Error(
+      "Admin user role assignment failed: created user record could not be verified.",
+    );
+  }
+
   return { created: true, email };
+}
+
+/**
+ * Idempotently provisions the initial admin account using server-only
+ * environment variables (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`)
+ * and Better Auth's server-side user creation API so passwords are
+ * securely hashed. Never promotes existing non-admin accounts.
+ */
+export async function ensureAdminUser(): Promise<AdminBootstrapResult> {
+  if (inFlightBootstrap) {
+    return inFlightBootstrap;
+  }
+
+  inFlightBootstrap = runAdminBootstrap().finally(() => {
+    inFlightBootstrap = null;
+  });
+
+  return inFlightBootstrap;
 }
