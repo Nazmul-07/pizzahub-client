@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  CreditCard,
   LayoutDashboard,
   LogOut,
   Pizza,
+  Receipt,
   ShoppingBag,
   User,
 } from "lucide-react";
@@ -18,7 +20,13 @@ import { Button } from "@/components/ui/button";
 export interface DashboardNavItem {
   href: string;
   label: string;
-  icon: "overview" | "menu" | "orders" | "profile";
+  icon:
+    | "overview"
+    | "menu"
+    | "orders"
+    | "profile"
+    | "subscription"
+    | "transactions";
   exact?: boolean;
 }
 
@@ -56,6 +64,10 @@ function renderNavIcon(icon: DashboardNavItem["icon"]) {
       return <ShoppingBag className="size-4 shrink-0" />;
     case "profile":
       return <User className="size-4 shrink-0" />;
+    case "subscription":
+      return <CreditCard className="size-4 shrink-0" />;
+    case "transactions":
+      return <Receipt className="size-4 shrink-0" />;
   }
 }
 
