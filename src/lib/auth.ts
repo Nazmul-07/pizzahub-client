@@ -1,0 +1,51 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { jwt } from "better-auth/plugins";
+import { MongoClient } from "mongodb";
+
+const databaseUrl = process.env.DATABASE_URL;
+const databaseName = process.env.DATABASE_NAME;
+const authSecret = process.env.BETTER_AUTH_SECRET;
+const authUrl = process.env.BETTER_AUTH_URL;
+
+if (!databaseUrl || !databaseName || !authSecret || !authUrl) {
+  throw new Error("Better Auth environment variables are missing");
+}
+
+const client = new MongoClient(databaseUrl);
+const db = client.db(databaseName);
+
+export const auth = betterAuth({
+  appName: "PizzaHub",
+  baseURL: authUrl,
+  secret: authSecret,
+
+  database: mongodbAdapter(db, {
+    client,
+  }),
+
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+
+  user: {
+    modelName: "users",
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "customer",
+        input: false,
+      },
+      isBlocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
+
+  plugins: [jwt()],
+});
