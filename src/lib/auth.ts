@@ -13,14 +13,14 @@ if (!databaseUrl || !databaseName || !authSecret || !authUrl) {
 }
 
 const client = new MongoClient(databaseUrl);
-const db = client.db(databaseName);
+export const authDb = client.db(databaseName);
 
 export const auth = betterAuth({
   appName: "PizzaHub",
   baseURL: authUrl,
   secret: authSecret,
 
-  database: mongodbAdapter(db, {
+  database: mongodbAdapter(authDb, {
     client,
   }),
 
@@ -42,6 +42,17 @@ export const auth = betterAuth({
         type: "boolean",
         required: false,
         defaultValue: false,
+        input: false,
+      },
+      subscriptionPlan: {
+        type: "string",
+        required: false,
+        defaultValue: "free",
+        input: false,
+      },
+      subscriptionStatus: {
+        type: "string",
+        required: false,
         input: false,
       },
     },
