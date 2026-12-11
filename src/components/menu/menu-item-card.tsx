@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowRight, MapPin, Pizza } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MenuItem } from "@/types";
 
-export function MenuItemCard({ item }: { item: MenuItem }) {
+export function MenuItemCard({
+  item,
+  action,
+}: {
+  item: MenuItem;
+  action?: ReactNode;
+}) {
   const primaryImage = item.images?.[0];
   const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
 
@@ -65,13 +72,15 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
         <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
           {item.isAvailable ? "Available now" : "Unavailable"}
         </span>
-        <Link
-          href={`/menu/${item._id}`}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-        >
-          View Details
-          <ArrowRight className="size-3.5" />
-        </Link>
+        {action ?? (
+          <Link
+            href={`/menu/${item._id}`}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            View Details
+            <ArrowRight className="size-3.5" />
+          </Link>
+        )}
       </CardFooter>
     </Card>
   );
