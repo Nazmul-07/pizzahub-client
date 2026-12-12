@@ -87,7 +87,7 @@ export default function HomePage() {
             </figure>
             <div
               aria-hidden="true"
-              className="absolute -top-3 right-5 size-14 rounded-full border border-primary/25 sm:-top-5 sm:right-8 sm:size-[4.5rem]"
+              className="absolute -top-3 right-5 size-14 rounded-full border border-primary/25 sm:-top-5 sm:right-8 sm:size-18"
             />
           </div>
           <div className="relative z-10 lg:col-span-5 lg:col-start-1 lg:row-start-2">
