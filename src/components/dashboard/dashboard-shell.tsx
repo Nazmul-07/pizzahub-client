@@ -11,6 +11,7 @@ import {
   Receipt,
   ShoppingBag,
   User,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -26,7 +27,8 @@ export interface DashboardNavItem {
     | "orders"
     | "profile"
     | "subscription"
-    | "transactions";
+    | "transactions"
+    | "users";
   exact?: boolean;
 }
 
@@ -68,6 +70,8 @@ function renderNavIcon(icon: DashboardNavItem["icon"]) {
       return <CreditCard className="size-4 shrink-0" />;
     case "transactions":
       return <Receipt className="size-4 shrink-0" />;
+    case "users":
+      return <Users className="size-4 shrink-0" />;
   }
 }
 
