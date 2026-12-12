@@ -204,12 +204,12 @@ export default function AdminUsersPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
               User Management
             </h1>
             {!isBusyLoading && !error ? (
@@ -233,9 +233,9 @@ export default function AdminUsersPage() {
 
       {/* Statistics Cards */}
       {!isBusyLoading && !error ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Total Users (Matching)
@@ -251,7 +251,7 @@ export default function AdminUsersPage() {
           </Card>
 
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Customers (This Page)
@@ -265,7 +265,7 @@ export default function AdminUsersPage() {
           </Card>
 
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Vendors (This Page)
@@ -279,7 +279,7 @@ export default function AdminUsersPage() {
           </Card>
 
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Blocked (This Page)

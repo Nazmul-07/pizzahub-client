@@ -6,7 +6,7 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-xl border bg-card p-4 shadow-xs"
+          className="overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
         >
           <Skeleton className="mb-4 h-48 w-full rounded-lg" />
           <div className="space-y-2.5">
@@ -35,7 +35,7 @@ export function TableSkeleton({
   columns?: number;
 }) {
   return (
-    <div className="space-y-3 rounded-xl border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-4">
       <div className="flex items-center justify-between gap-4 border-b pb-3">
         {Array.from({ length: columns }).map((_, index) => (
           <Skeleton key={index} className="h-4 flex-1" />

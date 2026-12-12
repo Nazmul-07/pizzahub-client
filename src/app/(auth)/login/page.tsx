@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Eye, EyeOff, Loader2, Pizza } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Pizza, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPathForRole } from "@/lib/dashboard-routes";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,12 +18,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-function getDashboardForRole(role?: string | null): string {
-  if (role === "admin") return "/admin";
-  if (role === "vendor") return "/vendor";
-  return "/customer";
-}
 
 function getSafeRedirect(redirectParam: string | null): string | null {
   if (!redirectParam) return null;
@@ -91,7 +86,7 @@ function LoginForm() {
 
       toast.success("Welcome back to PizzaHub!");
       const destination =
-        redirectTarget ?? getDashboardForRole(user?.role as string | undefined);
+        redirectTarget ?? getDashboardPathForRole(user?.role);
       router.push(destination);
       router.refresh();
     } catch {
@@ -104,14 +99,16 @@ function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-md shadow-sm">
+    <Card className="w-full max-w-md border-border/80 shadow-xl">
       <CardHeader className="space-y-2 text-center">
-        <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
           <Pizza className="size-5" />
         </div>
-        <CardTitle className="text-2xl font-bold">Sign in to PizzaHub</CardTitle>
+        <CardTitle className="font-heading text-3xl font-bold">
+          Welcome back
+        </CardTitle>
         <CardDescription>
-          Enter your email and password to access your account
+          Sign in to continue to your PizzaHub account.
         </CardDescription>
       </CardHeader>
 
@@ -203,14 +200,37 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center px-4 py-12">
-      <Suspense
-        fallback={
-          <div className="h-96 w-full max-w-md animate-pulse rounded-xl border bg-card" />
-        }
-      >
-        <LoginForm />
-      </Suspense>
+    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-secondary/35 px-4 py-10 sm:py-14">
+      <div className="pointer-events-none absolute -top-24 -left-20 size-80 rounded-full bg-primary/10 blur-3xl" />
+      <div className="relative mx-auto grid w-full max-w-5xl items-center gap-10 md:grid-cols-2 md:gap-14">
+        <div className="hidden space-y-5 md:block">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/75 px-3 py-1.5 text-xs font-semibold text-primary">
+            <ShieldCheck className="size-4" />
+            Your neighborhood food, made easy
+          </span>
+          <h1 className="max-w-md text-4xl leading-tight font-bold lg:text-5xl">
+            Good to have you back.
+          </h1>
+          <p className="max-w-md leading-relaxed text-muted-foreground">
+            Pick up where you left off. Find a new favorite, check your orders,
+            or manage your PizzaHub account.
+          </p>
+          <Link
+            href="/menu"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
+            Explore the menu
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <Suspense
+          fallback={
+            <div className="h-96 w-full max-w-md animate-pulse rounded-2xl border bg-card" />
+          }
+        >
+          <LoginForm />
+        </Suspense>
+      </div>
     </div>
   );
 }

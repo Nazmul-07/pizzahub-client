@@ -160,11 +160,11 @@ export default function VendorMenuPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             My Menu Items
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -280,17 +280,17 @@ export default function VendorMenuPage() {
             return (
               <Card
                 key={item._id}
-                className="flex h-full flex-col justify-between overflow-hidden pt-0"
+                className="group/card flex h-full flex-col justify-between overflow-hidden pt-0 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg"
               >
                 <div>
-                  <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
+                  <div className="relative aspect-4/3 w-full overflow-hidden bg-secondary/60">
                     {primaryImage ? (
                       <Image
                         src={primaryImage}
                         alt={item.itemName}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 group-hover/card:scale-[1.035]"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-muted-foreground">
@@ -312,7 +312,7 @@ export default function VendorMenuPage() {
 
                   <CardContent className="space-y-3 pt-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="line-clamp-1 text-base font-semibold text-foreground">
+                      <h2 className="line-clamp-1 font-heading text-xl font-semibold text-foreground">
                         {item.itemName}
                       </h2>
                       <span className="shrink-0 text-base font-bold text-primary">

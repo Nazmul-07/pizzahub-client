@@ -146,7 +146,7 @@ function MenuItemDetailContent() {
   const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div>
         <Link
           href="/menu"
@@ -157,10 +157,10 @@ function MenuItemDetailContent() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-10">
         {/* Images */}
         <div className="space-y-3">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border bg-muted">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border/70 bg-secondary/60 shadow-sm">
             {activeImage ? (
               <Image
                 src={activeImage}
@@ -184,10 +184,12 @@ function MenuItemDetailContent() {
                   key={imgUrl + index}
                   type="button"
                   onClick={() => setSelectedImage(index)}
+                  aria-label={`View image ${index + 1}`}
+                  aria-pressed={selectedImage === index}
                   className={cn(
                     "relative aspect-square overflow-hidden rounded-lg border transition-all",
                     selectedImage === index
-                      ? "ring-2 ring-primary"
+                      ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
                       : "opacity-75 hover:opacity-100",
                   )}
                 >
@@ -205,8 +207,8 @@ function MenuItemDetailContent() {
         </div>
 
         {/* Details */}
-        <div className="flex flex-col justify-between space-y-6">
-          <div className="space-y-4">
+        <div className="flex flex-col justify-between space-y-6 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-7">
+          <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{categoryLabel}</Badge>
               {item.isAvailable ? (
@@ -226,11 +228,11 @@ function MenuItemDetailContent() {
             </div>
 
             <div className="space-y-1">
-              <h1 className="text-3xl font-bold tracking-tight">
+              <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
                 {item.itemName}
               </h1>
-              <p className="text-2xl font-bold text-primary">
-                ${item.price.toFixed(2)}
+              <p className="text-2xl font-semibold text-primary">
+                ৳{item.price.toFixed(2)}
               </p>
             </div>
 

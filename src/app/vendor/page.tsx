@@ -127,12 +127,12 @@ export default function VendorOverviewPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
               Welcome back{session?.user?.name ? `, ${session.user.name}` : ""}
             </h1>
             <Badge
@@ -173,28 +173,28 @@ export default function VendorOverviewPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Link
           href="/vendor/menu"
-          className="flex items-center gap-2.5 rounded-xl border bg-card p-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted/40"
+          className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-border/80 bg-card p-3.5 text-sm font-medium transition-[border-color,background-color,box-shadow] hover:border-primary/40 hover:bg-muted/40 hover:shadow-sm"
         >
           <Pizza className="size-4 shrink-0 text-primary" />
           <span>My Menu Items</span>
         </Link>
         <Link
           href="/vendor/orders"
-          className="flex items-center gap-2.5 rounded-xl border bg-card p-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted/40"
+          className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-border/80 bg-card p-3.5 text-sm font-medium transition-[border-color,background-color,box-shadow] hover:border-primary/40 hover:bg-muted/40 hover:shadow-sm"
         >
           <ShoppingBag className="size-4 shrink-0 text-primary" />
           <span>Order Queue</span>
         </Link>
         <Link
           href="/vendor/transactions"
-          className="flex items-center gap-2.5 rounded-xl border bg-card p-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted/40"
+          className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-border/80 bg-card p-3.5 text-sm font-medium transition-[border-color,background-color,box-shadow] hover:border-primary/40 hover:bg-muted/40 hover:shadow-sm"
         >
           <Receipt className="size-4 shrink-0 text-primary" />
           <span>Transactions</span>
         </Link>
         <Link
           href="/vendor/profile"
-          className="flex items-center gap-2.5 rounded-xl border bg-card p-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted/40"
+          className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-border/80 bg-card p-3.5 text-sm font-medium transition-[border-color,background-color,box-shadow] hover:border-primary/40 hover:bg-muted/40 hover:shadow-sm"
         >
           <User className="size-4 shrink-0 text-primary" />
           <span>Profile Settings</span>
@@ -204,7 +204,7 @@ export default function VendorOverviewPage() {
       {/* Statistics & Recent Orders */}
       {loading ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {Array.from({ length: 6 }).map((_, idx) => (
               <Card key={idx}>
                 <CardContent className="space-y-2 py-2">
@@ -220,14 +220,14 @@ export default function VendorOverviewPage() {
         <ErrorState message={error} onRetry={loadDashboardData} />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
                 <Card key={stat.label}>
-                  <CardContent className="flex items-center justify-between py-2">
+                  <CardContent className="flex items-center justify-between gap-2 py-4">
                     <div>
-                      <p className="text-xs font-medium text-muted-foreground">
+                      <p className="max-w-36 text-xs leading-snug font-medium text-muted-foreground">
                         {stat.label}
                       </p>
                       <p className="mt-1 text-2xl font-bold text-foreground">
@@ -235,7 +235,7 @@ export default function VendorOverviewPage() {
                       </p>
                     </div>
                     <span
-                      className={`flex size-10 items-center justify-center rounded-xl ${stat.tone}`}
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${stat.tone}`}
                     >
                       <Icon className="size-5" />
                     </span>

@@ -206,7 +206,7 @@ export function MenuFormDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+        className="sm:max-w-lg"
         showCloseButton={!submitting}
       >
         <DialogHeader>
@@ -255,7 +255,7 @@ export function MenuFormDialog({
                 value={category}
                 onChange={(e) => setCategory(e.target.value as MenuCategory)}
                 disabled={submitting}
-                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
               >
                 {MENU_CATEGORIES.map((cat) => (
                   <option key={cat.value} value={cat.value}>
@@ -309,7 +309,7 @@ export function MenuFormDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={submitting}
-              className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+              className="min-h-24 w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-sm transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
               required
             />
           </div>
@@ -345,7 +345,7 @@ export function MenuFormDialog({
 
               <label
                 htmlFor="menu-item-images"
-                className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed bg-muted/30 px-4 py-5 text-center transition-colors hover:bg-muted/50"
+                className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/30 bg-secondary/35 px-4 py-6 text-center transition-colors hover:bg-secondary/60 focus-within:ring-2 focus-within:ring-ring focus-within:outline-none"
               >
                 <ImagePlus className="size-6 text-primary" />
                 <span className="text-xs font-medium text-foreground">
@@ -383,7 +383,7 @@ export function MenuFormDialog({
                         onClick={() => removeFile(idx)}
                         disabled={submitting}
                         aria-label={`Remove image ${idx + 1}`}
-                        className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
+                        className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/75 text-white shadow-sm transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-white"
                       >
                         <X className="size-3" />
                       </button>

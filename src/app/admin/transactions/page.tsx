@@ -149,12 +149,12 @@ export default function AdminTransactionsPage() {
   const isBusyLoading = loading || isVendorSearchPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
               Transactions
             </h1>
             {!isBusyLoading && !error ? (
@@ -178,7 +178,7 @@ export default function AdminTransactionsPage() {
       {/* Total Card */}
       {!isBusyLoading && !error ? (
         <Card className="max-w-xs">
-          <CardContent className="flex items-center justify-between py-2">
+          <CardContent className="flex items-center justify-between gap-2 py-4">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
                 Matching Transactions
@@ -203,7 +203,7 @@ export default function AdminTransactionsPage() {
             setPage(1);
           }}
         >
-          <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+          <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="pending">Pending</TabsTrigger>
             <TabsTrigger value="paid">Paid</TabsTrigger>

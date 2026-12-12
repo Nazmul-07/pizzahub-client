@@ -121,11 +121,11 @@ export default function VendorTransactionsPage() {
       : transactions.filter((t) => t.status === statusFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             Transaction History
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -144,9 +144,9 @@ export default function VendorTransactionsPage() {
 
       {/* Overview Stats */}
       {!loading && !error ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 sm:gap-4">
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Total Transactions
@@ -162,7 +162,7 @@ export default function VendorTransactionsPage() {
           </Card>
 
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Paid (This Page)
@@ -176,7 +176,7 @@ export default function VendorTransactionsPage() {
           </Card>
 
           <Card>
-            <CardContent className="flex items-center justify-between py-2">
+            <CardContent className="flex items-center justify-between gap-2 py-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Pending (This Page)
@@ -198,7 +198,7 @@ export default function VendorTransactionsPage() {
             value={statusFilter}
             onValueChange={(val) => setStatusFilter(val as StatusFilter)}
           >
-            <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
               <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
               <TabsTrigger value="paid">Paid ({counts.paid})</TabsTrigger>
               <TabsTrigger value="pending">

@@ -155,11 +155,11 @@ export default function AdminOverviewPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             Admin Overview
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -187,7 +187,7 @@ export default function AdminOverviewPage() {
 
       {loading ? (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 2xl:grid-cols-5">
             {Array.from({ length: 5 }).map((_, idx) => (
               <Card key={idx}>
                 <CardContent className="space-y-2 py-2">
@@ -205,14 +205,14 @@ export default function AdminOverviewPage() {
       ) : (
         <>
           {/* Stat Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 2xl:grid-cols-5">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
                 <Card key={stat.label}>
-                  <CardContent className="flex items-center justify-between gap-2 py-2">
+                  <CardContent className="flex items-center justify-between gap-2 py-4">
                     <div>
-                      <p className="text-xs font-medium text-muted-foreground">
+                      <p className="max-w-32 text-xs leading-snug font-medium text-muted-foreground">
                         {stat.label}
                       </p>
                       <p className="mt-1 text-2xl font-bold text-foreground">
@@ -220,7 +220,7 @@ export default function AdminOverviewPage() {
                       </p>
                     </div>
                     <span
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${stat.tone}`}
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${stat.tone}`}
                     >
                       <Icon className="size-4" />
                     </span>

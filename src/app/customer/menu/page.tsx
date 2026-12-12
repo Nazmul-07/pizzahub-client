@@ -131,11 +131,11 @@ export default function CustomerMenuPage() {
   const hasFilters = Boolean(appliedSearch.trim() || category);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             Available Menu
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ export default function CustomerMenuPage() {
       {/* Search & Category Filter */}
       <form
         onSubmit={handleSearchSubmit}
-        className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs sm:flex-row sm:items-end"
+        className="flex flex-col gap-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:flex-row sm:items-end sm:p-5"
       >
         <div className="flex-1 space-y-1.5">
           <Label htmlFor="customer-menu-search">Search Menu</Label>
@@ -180,7 +180,7 @@ export default function CustomerMenuPage() {
               setCategory(e.target.value as MenuCategory | "");
               setPage(1);
             }}
-            className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="">All Categories</option>
             {MENU_CATEGORIES.map((cat) => (
@@ -232,7 +232,7 @@ export default function CustomerMenuPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 xl:grid-cols-3">
             {items.map((item) => (
               <MenuItemCard
                 key={item._id}

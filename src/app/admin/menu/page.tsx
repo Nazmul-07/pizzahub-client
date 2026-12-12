@@ -165,12 +165,12 @@ export default function AdminMenuPage() {
       : items.filter((item) => item.status === statusFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
               Menu Management
             </h1>
             {!isBusyLoading && !error ? (

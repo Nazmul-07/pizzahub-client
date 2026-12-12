@@ -15,7 +15,7 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/60 px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/70 px-6 py-14 text-center">
       <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-primary">
         {icon ?? <Pizza className="size-6" />}
       </div>

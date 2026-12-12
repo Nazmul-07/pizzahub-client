@@ -255,7 +255,7 @@ function MenuBrowser() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -270,14 +270,14 @@ function MenuBrowser() {
       {/* Filters */}
       <form
         onSubmit={handleFilterSubmit}
-        className="space-y-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5"
+        className="space-y-5 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-6"
       >
         <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <SlidersHorizontal className="size-4 text-primary" />
           Search &amp; Filter
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-6">
           <div className="space-y-1.5 lg:col-span-2">
             <Label htmlFor="menu-search">Search</Label>
             <div className="relative">
@@ -303,7 +303,7 @@ function MenuBrowser() {
                 setCategoryInput(value);
                 pushQuery({ category: value, page: 1 });
               }}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="">All Categories</option>
               {MENU_CATEGORIES.map((cat) => (
@@ -362,7 +362,7 @@ function MenuBrowser() {
                 setSortInput(value);
                 pushQuery({ sort: value, page: 1 });
               }}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="desc">High to Low</option>
               <option value="asc">Low to High</option>
@@ -377,7 +377,7 @@ function MenuBrowser() {
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-muted-foreground">
+          <p aria-live="polite" className="text-xs text-muted-foreground">
             {loading
               ? "Loading menu items..."
               : `${pagination.total} ${pagination.total === 1 ? "item" : "items"} found`}
@@ -424,7 +424,7 @@ function MenuBrowser() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <MenuItemCard key={item._id} item={item} />
             ))}

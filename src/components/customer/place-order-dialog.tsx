@@ -167,7 +167,7 @@ function PlaceOrderDialogContent({
 
         {item ? (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div className="rounded-lg border bg-muted/40 p-3">
+            <div className="rounded-2xl border border-border/70 bg-muted/40 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-foreground">
@@ -252,7 +252,7 @@ function PlaceOrderDialogContent({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 disabled={submitting}
-                className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+                className="min-h-24 w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-sm transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
               />
             </div>
 

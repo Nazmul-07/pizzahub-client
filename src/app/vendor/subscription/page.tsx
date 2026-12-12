@@ -99,7 +99,7 @@ export default function VendorSubscriptionPage() {
 
   if (sessionPending) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-7">
         <div className="space-y-2">
           <Skeleton className="h-8 w-56" />
           <Skeleton className="h-4 w-96 max-w-full" />
@@ -114,11 +114,11 @@ export default function VendorSubscriptionPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             Subscription &amp; Plan
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -137,7 +137,7 @@ export default function VendorSubscriptionPage() {
       </div>
 
       {/* Current Plan Summary */}
-      <Card>
+      <Card className="border-primary/20 bg-secondary/20">
         <CardContent className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +186,7 @@ export default function VendorSubscriptionPage() {
       ) : null}
 
       {/* Pricing Plans */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
         {/* Free Plan */}
         <Card
           className={

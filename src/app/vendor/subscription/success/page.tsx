@@ -48,9 +48,9 @@ function SubscriptionSuccessContent() {
     session?.user?.subscriptionStatus || "Not available";
 
   return (
-    <div className="mx-auto max-w-xl py-8">
-      <Card>
-        <CardContent className="space-y-5 py-8 text-center">
+    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
+      <Card className="border-border/80 shadow-md">
+        <CardContent className="space-y-5 py-8 text-center sm:p-10">
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-secondary text-primary">
             {isPending ? (
               <Loader2 className="size-7 animate-spin" />
@@ -62,7 +62,7 @@ function SubscriptionSuccessContent() {
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
               {isPremium
                 ? "Premium Subscription Active"
                 : "Returned from Stripe Checkout"}

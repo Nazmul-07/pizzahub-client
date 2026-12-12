@@ -209,7 +209,7 @@ export default function VendorProfilePage() {
 
   if (isPending) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-7">
         <div className="space-y-2">
           <Skeleton className="h-8 w-52" />
           <Skeleton className="h-4 w-80 max-w-full" />
@@ -224,9 +224,9 @@ export default function VendorProfilePage() {
     user?.subscriptionPlan === "premium" ? "premium" : "free";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
           Vendor Profile Settings
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -277,7 +277,7 @@ export default function VendorProfilePage() {
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-muted/30 p-3.5">
+            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/70 bg-muted/30 p-4">
               <Avatar size="lg">
                 {imageUrl.trim() && isValidOptionalHttpsUrl(imageUrl.trim()) ? (
                   <AvatarImage src={imageUrl.trim()} alt={name || "Vendor"} />

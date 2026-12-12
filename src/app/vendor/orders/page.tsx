@@ -158,11 +158,11 @@ export default function VendorOrdersPage() {
       : orders.filter((order) => order.status === statusFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             Order Management
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -248,7 +248,7 @@ export default function VendorOrdersPage() {
             const customerEmail = order.customer?.email;
 
             return (
-              <Card key={order._id} className="overflow-hidden">
+              <Card key={order._id} className="overflow-hidden border-border/80">
                 <CardContent className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex min-w-0 items-start gap-4">
                     <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border bg-muted">

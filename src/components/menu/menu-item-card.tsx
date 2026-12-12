@@ -20,16 +20,16 @@ export function MenuItemCard({
   const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
 
   return (
-    <Card className="group/card h-full justify-between pt-0 transition-shadow hover:shadow-md">
+    <Card className="group/card h-full justify-between pt-0 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg">
       <div>
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-secondary/70">
           {primaryImage ? (
             <Image
               src={primaryImage}
               alt={item.itemName}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover/card:scale-105"
+              className="object-cover transition-transform duration-500 group-hover/card:scale-[1.035]"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-muted-foreground">
@@ -39,7 +39,7 @@ export function MenuItemCard({
           <div className="absolute top-3 left-3">
             <Badge
               variant="secondary"
-              className="bg-background/90 text-foreground shadow-xs backdrop-blur-xs"
+              className="rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-xs"
             >
               {categoryLabel}
             </Badge>
@@ -48,7 +48,7 @@ export function MenuItemCard({
 
         <CardHeader className="pt-4">
           <div className="flex items-start justify-between gap-2">
-            <CardTitle className="line-clamp-1 text-base font-semibold">
+            <CardTitle className="line-clamp-1 font-heading text-xl font-semibold">
               {item.itemName}
             </CardTitle>
             <span className="shrink-0 text-base font-bold text-primary">
@@ -61,15 +61,21 @@ export function MenuItemCard({
           <p className="line-clamp-2 text-sm text-muted-foreground">
             {item.description}
           </p>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-3.5 shrink-0 text-primary" />
             <span className="truncate">{item.location}</span>
           </div>
         </CardContent>
       </div>
 
-      <CardFooter className="mt-2 justify-between gap-2">
-        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+      <CardFooter className="mt-2 justify-between gap-2 border-t border-border/70 pt-4">
+        <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <span
+            className={cn(
+              "size-2 rounded-full",
+              item.isAvailable ? "bg-emerald-500" : "bg-muted-foreground/50",
+            )}
+          />
           {item.isAvailable ? "Available now" : "Unavailable"}
         </span>
         {action ?? (

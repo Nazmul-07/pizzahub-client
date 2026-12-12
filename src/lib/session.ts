@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { getDashboardPathForRole as getDashboardRoute } from "@/lib/dashboard-routes";
 import type { UserRole } from "@/types";
 
 export async function getServerSession() {
@@ -10,11 +11,7 @@ export async function getServerSession() {
 }
 
 export function getDashboardPathForRole(role?: string | null): string {
-  if (role === "admin") return "/admin";
-  if (role === "vendor") return "/vendor";
-  if (role === "customer") return "/customer";
-
-  return "/login?error=invalid-role";
+  return getDashboardRoute(role, "/login?error=invalid-role");
 }
 
 export function isAllowedRole(
