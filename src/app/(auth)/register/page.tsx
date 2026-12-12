@@ -157,9 +157,6 @@ export default function RegisterPage() {
                     )}
                   />
                   <span className="text-sm font-semibold">Customer</span>
-                  <span className="text-xs text-muted-foreground">
-                    Order pizzas &amp; track deliveries
-                  </span>
                 </button>
 
                 <button
@@ -183,9 +180,6 @@ export default function RegisterPage() {
                     )}
                   />
                   <span className="text-sm font-semibold">Vendor</span>
-                  <span className="text-xs text-muted-foreground">
-                    List menu items &amp; manage orders
-                  </span>
                 </button>
               </div>
             </div>

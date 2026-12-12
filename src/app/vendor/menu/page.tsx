@@ -283,7 +283,7 @@ export default function VendorMenuPage() {
                 className="flex h-full flex-col justify-between overflow-hidden pt-0"
               >
                 <div>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+                  <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                     {primaryImage ? (
                       <Image
                         src={primaryImage}
