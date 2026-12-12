@@ -42,7 +42,7 @@ function getDashboardPath(role?: string): string {
 
 function getProfilePath(role?: string): string {
   if (role === "vendor") return "/vendor/profile";
-  if (role === "admin") return "/admin";
+  if (role === "admin") return "/admin/profile";
   return "/customer/profile";
 }
 
@@ -75,7 +75,13 @@ export function Navbar() {
 
   const handleSignOut = async () => {
     try {
-      await authClient.signOut();
+      const result = await authClient.signOut();
+
+      if (result?.error) {
+        toast.error("Failed to sign out. Please try again.");
+        return;
+      }
+
       toast.success("Signed out successfully");
       setMobileOpen(false);
       router.push("/");
