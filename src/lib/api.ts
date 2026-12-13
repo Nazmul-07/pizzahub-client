@@ -150,6 +150,25 @@ function getDefaultErrorMessage(status: number): string {
 }
 
 export const api = {
+  profile: {
+    uploadPhoto: (file: File) => {
+      const body = new FormData();
+      body.append("image", file);
+
+      return apiRequest<ApiResponse<{ image: string }>>("/api/profile/photo", {
+        method: "POST",
+        auth: true,
+        body,
+      });
+    },
+
+    removePhoto: () =>
+      apiRequest<ApiResponse<{ image: null }>>("/api/profile/photo", {
+        method: "DELETE",
+        auth: true,
+      }),
+  },
+
   menu: {
     list: (params?: MenuQueryParams, options?: { signal?: AbortSignal }) =>
       apiRequest<PaginatedResponse<MenuItem>>("/api/menu-items", {

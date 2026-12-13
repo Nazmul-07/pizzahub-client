@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -16,16 +16,19 @@ import { api, ApiError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PlaceOrderDialog } from "@/components/customer/place-order-dialog";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageSkeleton } from "@/components/shared/loading-state";
 import type { MenuItem } from "@/types";
 
 function MenuItemDetailContent() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const itemId = params?.id ?? "";
   const { data: session, isPending: sessionPending } = authClient.useSession();
 
@@ -34,6 +37,7 @@ function MenuItemDetailContent() {
   const [loadedItemId, setLoadedItemId] = useState<string | null>(null);
   const [requiresAuth, setRequiresAuth] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [orderDialogOpen, setOrderDialogOpen] = useState(false);
 
   const loadItem = useCallback(async () => {
     if (!itemId) return;
@@ -144,6 +148,25 @@ function MenuItemDetailContent() {
   const images = item.images ?? [];
   const activeImage = images[selectedImage] ?? images[0];
   const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
+  const canOrder = item.status === "approved" && item.isAvailable;
+
+  const handleOrderClick = () => {
+    if (sessionPending) return;
+
+    if (!session?.user) {
+      router.push(
+        `/login?redirect=${encodeURIComponent(`/menu/${itemId}`)}`,
+      );
+      return;
+    }
+
+    if (session.user.role !== "customer") {
+      toast.error("Ordering is available only to customer accounts.");
+      return;
+    }
+
+    setOrderDialogOpen(true);
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -258,17 +281,23 @@ function MenuItemDetailContent() {
             >
               Browse More Items
             </Link>
-            {session?.user?.role === "customer" ? (
-              <Link
-                href="/customer"
-                className={buttonVariants({ variant: "default" })}
+            {canOrder ? (
+              <Button
+                type="button"
+                disabled={sessionPending}
+                onClick={handleOrderClick}
               >
-                Go to Customer Dashboard
-              </Link>
+                Order Now
+              </Button>
             ) : null}
           </div>
         </div>
       </div>
+      <PlaceOrderDialog
+        item={item}
+        open={orderDialogOpen}
+        onOpenChange={setOrderDialogOpen}
+      />
     </div>
   );
 }

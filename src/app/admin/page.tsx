@@ -11,7 +11,9 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { CATEGORY_LABELS } from "@/lib/constants";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,6 +58,7 @@ function formatDate(value?: string): string {
 }
 
 export default function AdminOverviewPage() {
+  const { data: session } = authClient.useSession();
   const mountedRef = useRef(true);
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -158,14 +161,27 @@ export default function AdminOverviewPage() {
     <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
-            Admin Overview
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Monitor menu approvals, user accounts, and Stripe subscription
-            transactions.
-          </p>
+        <div className="flex items-center gap-3">
+          <Avatar size="lg">
+            {session?.user?.image ? (
+              <AvatarImage
+                src={session.user.image}
+                alt={session.user.name}
+              />
+            ) : null}
+            <AvatarFallback>
+              {session?.user?.name?.trim().charAt(0).toUpperCase() || "A"}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
+              Admin Overview
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Monitor menu approvals, user accounts, and Stripe subscription
+              transactions.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2.5">

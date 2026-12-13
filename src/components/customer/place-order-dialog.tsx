@@ -140,7 +140,7 @@ function PlaceOrderDialogContent({
         itemId: item._id,
         deliveryDate,
         deliveryAddress: trimmedAddress,
-        ...(trimmedMessage ? { message: trimmedMessage } : {}),
+        message: trimmedMessage,
       });
 
       toast.success(response.message || "Order placed successfully!");

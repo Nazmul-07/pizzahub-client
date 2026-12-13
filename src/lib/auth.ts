@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
@@ -54,6 +55,21 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         input: false,
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      update: {
+        before: async (updatedUser) => {
+          if (typeof updatedUser.image === "string") {
+            throw APIError.from("BAD_REQUEST", {
+              code: "PROFILE_IMAGE_UPLOAD_REQUIRED",
+              message: "Profile images must be uploaded as image files.",
+            });
+          }
+        },
       },
     },
   },

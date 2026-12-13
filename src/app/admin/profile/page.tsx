@@ -8,11 +8,10 @@ import {
   KeyRound,
   Loader2,
   ShieldCheck,
-  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ProfilePhotoUpload } from "@/components/profile/profile-photo-upload";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,23 +26,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function getInitials(name?: string | null): string {
-  if (!name) return "A";
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
-
-function isValidOptionalHttpsUrl(value: string): boolean {
-  if (!value) return true;
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 export default function AdminProfilePage() {
   const router = useRouter();
   const { data: session, isPending, refetch } = authClient.useSession();
@@ -51,12 +33,10 @@ export default function AdminProfilePage() {
 
   // Profile form state (derived drafts avoid synchronous setState in effects)
   const [nameDraft, setNameDraft] = useState<string | null>(null);
-  const [imageUrlDraft, setImageUrlDraft] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
 
   const name = nameDraft ?? user?.name ?? "";
-  const imageUrl = imageUrlDraft ?? user?.image ?? "";
 
   // Password form state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -77,17 +57,9 @@ export default function AdminProfilePage() {
     setProfileError(null);
 
     const trimmedName = name.trim();
-    const trimmedImage = imageUrl.trim();
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       setProfileError("Name must be between 2 and 100 characters.");
-      return;
-    }
-
-    if (!isValidOptionalHttpsUrl(trimmedImage)) {
-      setProfileError(
-        "Please enter a valid https:// image URL, or leave it blank.",
-      );
       return;
     }
 
@@ -95,7 +67,6 @@ export default function AdminProfilePage() {
     try {
       const result = await authClient.updateUser({
         name: trimmedName,
-        image: trimmedImage || null,
       });
 
       if (result?.error) {
@@ -107,40 +78,10 @@ export default function AdminProfilePage() {
 
       await refetch();
       setNameDraft(null);
-      setImageUrlDraft(null);
       router.refresh();
       toast.success("Profile updated successfully.");
     } catch {
       const msg = "Unable to update profile right now. Please try again.";
-      setProfileError(msg);
-      toast.error(msg);
-    } finally {
-      setSavingProfile(false);
-    }
-  };
-
-  const handleRemoveImage = async () => {
-    if (savingProfile) return;
-    setProfileError(null);
-    setSavingProfile(true);
-    try {
-      const result = await authClient.updateUser({
-        image: null,
-      });
-
-      if (result?.error) {
-        const msg = result.error.message || "Failed to remove profile image.";
-        setProfileError(msg);
-        toast.error(msg);
-        return;
-      }
-
-      setImageUrlDraft(null);
-      await refetch();
-      router.refresh();
-      toast.success("Profile image removed.");
-    } catch {
-      const msg = "Unable to remove profile image right now.";
       setProfileError(msg);
       toast.error(msg);
     } finally {
@@ -226,8 +167,7 @@ export default function AdminProfilePage() {
           Admin Profile Settings
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage your display name, optional HTTPS avatar URL, and account
-          password.
+          Manage your profile photo, display name, and account password.
         </p>
       </div>
 
@@ -246,7 +186,7 @@ export default function AdminProfilePage() {
             </Badge>
           </div>
           <CardDescription>
-            Update your admin display name or optional profile image URL. Your
+            Update your admin profile photo and display name. Your
             email address and role cannot be changed here.
           </CardDescription>
         </CardHeader>
@@ -262,36 +202,14 @@ export default function AdminProfilePage() {
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/70 bg-muted/30 p-4">
-              <Avatar size="lg">
-                {imageUrl.trim() && isValidOptionalHttpsUrl(imageUrl.trim()) ? (
-                  <AvatarImage src={imageUrl.trim()} alt={name || "Admin"} />
-                ) : null}
-                <AvatarFallback>
-                  {getInitials(name || user?.name)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-foreground">
-                  {name || "Admin"}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {user?.email}
-                </p>
-              </div>
-              {user?.image ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleRemoveImage}
-                  disabled={savingProfile}
-                >
-                  <Trash2 className="size-3.5" />
-                  Remove Image
-                </Button>
-              ) : null}
-            </div>
+            <ProfilePhotoUpload
+              imageUrl={user?.image}
+              userName={name || "Admin"}
+              onUpdated={async () => {
+                await refetch();
+                router.refresh();
+              }}
+            />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -320,23 +238,6 @@ export default function AdminProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="admin-profile-image-url">
-                Profile Image URL (Optional, HTTPS only)
-              </Label>
-              <Input
-                id="admin-profile-image-url"
-                type="url"
-                placeholder="https://example.com/avatar.jpg"
-                value={imageUrl}
-                onChange={(e) => setImageUrlDraft(e.target.value)}
-                disabled={savingProfile}
-              />
-              <p className="text-xs text-muted-foreground">
-                Provide a public https:// image URL or leave blank to use your
-                initials.
-              </p>
-            </div>
           </CardContent>
 
           <CardFooter className="mt-4 justify-end">

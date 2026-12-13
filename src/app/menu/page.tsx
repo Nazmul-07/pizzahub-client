@@ -3,17 +3,21 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { MENU_CATEGORIES } from "@/lib/constants";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PlaceOrderDialog } from "@/components/customer/place-order-dialog";
 import { MenuItemCard } from "@/components/menu/menu-item-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -21,9 +25,14 @@ import {
   CardGridSkeleton,
   PageSkeleton,
 } from "@/components/shared/loading-state";
+import { toast } from "sonner";
 import type { MenuCategory, MenuItem, PaginationMeta } from "@/types";
 
 const PAGE_LIMIT = 12;
+
+function canOrder(item: MenuItem): boolean {
+  return item.status === "approved" && item.isAvailable;
+}
 
 function isValidCategory(value: string): value is MenuCategory {
   return MENU_CATEGORIES.some((cat) => cat.value === value);
@@ -32,6 +41,7 @@ function isValidCategory(value: string): value is MenuCategory {
 function MenuBrowser() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
 
   const urlSearch = searchParams.get("search") ?? "";
   const rawCategory = searchParams.get("category") ?? "";
@@ -84,6 +94,8 @@ function MenuBrowser() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const requestSeqRef = useRef(0);
 
@@ -179,6 +191,69 @@ function MenuBrowser() {
       abortControllerRef.current?.abort();
     };
   }, [fetchMenuItems]);
+
+  const pendingOrderItemId = searchParams.get("orderItem");
+
+  useEffect(() => {
+    if (!pendingOrderItemId || sessionPending || loading) return;
+
+    const timeoutId = window.setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("orderItem");
+      const query = params.toString();
+      router.replace(query ? `/menu?${query}` : "/menu", { scroll: false });
+
+      if (session?.user?.role !== "customer") {
+        toast.error(
+          session?.user
+            ? "Ordering is available only to customer accounts."
+            : "Please sign in with a customer account to place an order.",
+        );
+        return;
+      }
+
+      const item = items.find(
+        (menuItem) => menuItem._id === pendingOrderItemId,
+      );
+      if (!item || !canOrder(item)) {
+        toast.error("This menu item is no longer available for ordering.");
+        return;
+      }
+
+      setSelectedItem(item);
+      setOrderDialogOpen(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    items,
+    loading,
+    pendingOrderItemId,
+    router,
+    searchParams,
+    session?.user,
+    sessionPending,
+  ]);
+
+  const handleOrderClick = (item: MenuItem) => {
+    if (sessionPending) return;
+
+    if (!session?.user) {
+      const returnParams = new URLSearchParams(searchParams.toString());
+      returnParams.set("orderItem", item._id);
+      const returnTo = `/menu?${returnParams.toString()}`;
+      router.push(`/login?redirect=${encodeURIComponent(returnTo)}`);
+      return;
+    }
+
+    if (session.user.role !== "customer") {
+      toast.error("Ordering is available only to customer accounts.");
+      return;
+    }
+
+    setSelectedItem(item);
+    setOrderDialogOpen(true);
+  };
 
   const pushQuery = (overrides: Record<string, string | number | undefined>) => {
     const params = new URLSearchParams();
@@ -426,7 +501,34 @@ function MenuBrowser() {
         <>
           <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
-              <MenuItemCard key={item._id} item={item} />
+              <MenuItemCard
+                key={item._id}
+                item={item}
+                action={
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/menu/${item._id}`}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      View Details
+                      <ArrowRight className="size-3.5" />
+                    </Link>
+                    {canOrder(item) ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={sessionPending}
+                        onClick={() => handleOrderClick(item)}
+                      >
+                        Order Now
+                      </Button>
+                    ) : null}
+                  </div>
+                }
+              />
             ))}
           </div>
 
@@ -460,6 +562,11 @@ function MenuBrowser() {
           ) : null}
         </>
       )}
+      <PlaceOrderDialog
+        item={selectedItem}
+        open={orderDialogOpen}
+        onOpenChange={setOrderDialogOpen}
+      />
     </div>
   );
 }

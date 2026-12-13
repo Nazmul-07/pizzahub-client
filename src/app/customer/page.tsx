@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -120,13 +121,27 @@ export default function CustomerOverviewPage() {
     <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
-            Welcome back{session?.user?.name ? `, ${session.user.name}` : ""}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Track your active pizza orders and browse dishes from local kitchens.
-          </p>
+        <div className="flex items-center gap-3">
+          <Avatar size="lg">
+            {session?.user?.image ? (
+              <AvatarImage
+                src={session.user.image}
+                alt={session.user.name}
+              />
+            ) : null}
+            <AvatarFallback>
+              {session?.user?.name?.trim().charAt(0).toUpperCase() || "U"}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
+              Welcome back{session?.user?.name ? `, ${session.user.name}` : ""}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Track your active pizza orders and browse dishes from local
+              kitchens.
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link

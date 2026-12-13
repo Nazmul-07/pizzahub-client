@@ -16,6 +16,7 @@ import {
 import { api, ApiError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { FREE_PLAN_ITEM_LIMIT } from "@/lib/constants";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -130,25 +131,40 @@ export default function VendorOverviewPage() {
     <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
-              Welcome back{session?.user?.name ? `, ${session.user.name}` : ""}
-            </h1>
-            <Badge
-              variant={subscriptionPlan === "premium" ? "default" : "secondary"}
-              className="capitalize"
-            >
-              {subscriptionPlan} Plan
-            </Badge>
+        <div className="flex items-center gap-3">
+          <Avatar size="lg">
+            {session?.user?.image ? (
+              <AvatarImage
+                src={session.user.image}
+                alt={session.user.name}
+              />
+            ) : null}
+            <AvatarFallback>
+              {session?.user?.name?.trim().charAt(0).toUpperCase() || "V"}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
+                Welcome back{session?.user?.name ? `, ${session.user.name}` : ""}
+              </h1>
+              <Badge
+                variant={
+                  subscriptionPlan === "premium" ? "default" : "secondary"
+                }
+                className="capitalize"
+              >
+                {subscriptionPlan} Plan
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Monitor your menu approvals, incoming customer orders, and plan
+              usage.
+              {subscriptionPlan === "free"
+                ? ` (${activeApprovedCount}/${FREE_PLAN_ITEM_LIMIT} active approved items on Free plan)`
+                : ""}
+            </p>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Monitor your menu approvals, incoming customer orders, and plan
-            usage.
-            {subscriptionPlan === "free"
-              ? ` (${activeApprovedCount}/${FREE_PLAN_ITEM_LIMIT} active approved items on Free plan)`
-              : ""}
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
