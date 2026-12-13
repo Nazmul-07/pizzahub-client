@@ -85,7 +85,7 @@ function MenuItemDetailContent() {
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
         <Skeleton className="h-8 w-32" />
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+          <Skeleton className="aspect-4/3 w-full rounded-xl" />
           <div className="space-y-4">
             <Skeleton className="h-6 w-28" />
             <Skeleton className="h-9 w-3/4" />
@@ -187,7 +187,7 @@ function MenuItemDetailContent() {
       <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-10">
         {/* Images */}
         <div className="space-y-3">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border/70 bg-secondary/60 shadow-sm">
+          <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl border border-border/70 bg-secondary/60 shadow-sm">
             {activeImage ? (
               <Image
                 src={activeImage}
