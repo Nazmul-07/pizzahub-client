@@ -3,17 +3,29 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { PlaceOrderDialog } from "@/components/customer/place-order-dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { MenuItemCardActions } from "@/components/menu/menu-item-card-actions";
 import { MenuItemCard } from "@/components/menu/menu-item-card";
+import { useMenuOrderAccess } from "@/components/menu/use-menu-order-access";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardGridSkeleton } from "@/components/shared/loading-state";
 import type { MenuItem } from "@/types";
 
 export function FeaturedMenu() {
+  const { isCustomer } = useMenuOrderAccess();
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const handleOrderClick = (item: MenuItem) => {
+    if (!isCustomer) return;
+    setSelectedItem(item);
+    setOrderDialogOpen(true);
+  };
 
   const loadFeatured = useCallback(
     () => api.menu.list({ limit: 6, sort: "desc", page: 1 }),
@@ -89,10 +101,27 @@ export function FeaturedMenu() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <MenuItemCard key={item._id} item={item} />
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <MenuItemCard
+            key={item._id}
+            item={item}
+            action={
+              <MenuItemCardActions
+                item={item}
+                showOrderButton={isCustomer}
+                onOrder={handleOrderClick}
+              />
+            }
+          />
+        ))}
+      </div>
+      <PlaceOrderDialog
+        item={selectedItem}
+        open={orderDialogOpen}
+        onOpenChange={setOrderDialogOpen}
+      />
+    </>
   );
 }

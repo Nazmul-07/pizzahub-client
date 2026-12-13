@@ -3,22 +3,21 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
   Search,
   SlidersHorizontal,
 } from "lucide-react";
-import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
 import { MENU_CATEGORIES } from "@/lib/constants";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlaceOrderDialog } from "@/components/customer/place-order-dialog";
 import { MenuItemCard } from "@/components/menu/menu-item-card";
+import { MenuItemCardActions } from "@/components/menu/menu-item-card-actions";
+import { useMenuOrderAccess } from "@/components/menu/use-menu-order-access";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import {
@@ -41,7 +40,11 @@ function isValidCategory(value: string): value is MenuCategory {
 function MenuBrowser() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const {
+    session,
+    isPending: sessionPending,
+    canShowOrderButton,
+  } = useMenuOrderAccess(true);
 
   const urlSearch = searchParams.get("search") ?? "";
   const rawCategory = searchParams.get("category") ?? "";
@@ -505,28 +508,11 @@ function MenuBrowser() {
                 key={item._id}
                 item={item}
                 action={
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/menu/${item._id}`}
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "sm",
-                      })}
-                    >
-                      View Details
-                      <ArrowRight className="size-3.5" />
-                    </Link>
-                    {canOrder(item) ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={sessionPending}
-                        onClick={() => handleOrderClick(item)}
-                      >
-                        Order Now
-                      </Button>
-                    ) : null}
-                  </div>
+                  <MenuItemCardActions
+                    item={item}
+                    showOrderButton={canShowOrderButton}
+                    onOrder={handleOrderClick}
+                  />
                 }
               />
             ))}

@@ -13,10 +13,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useMenuOrderAccess } from "@/components/menu/use-menu-order-access";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,7 +30,11 @@ function MenuItemDetailContent() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const itemId = params?.id ?? "";
-  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const {
+    session,
+    isPending: sessionPending,
+    canShowOrderButton,
+  } = useMenuOrderAccess(true);
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -281,10 +285,9 @@ function MenuItemDetailContent() {
             >
               Browse More Items
             </Link>
-            {canOrder ? (
+            {canOrder && canShowOrderButton ? (
               <Button
                 type="button"
-                disabled={sessionPending}
                 onClick={handleOrderClick}
               >
                 Order Now
