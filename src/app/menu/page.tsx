@@ -335,11 +335,14 @@ function MenuBrowser() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+      <div className="rounded-3xl border border-border/80 bg-gradient-to-r from-secondary/80 via-card to-card p-6 shadow-2xs sm:p-8">
+        <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+          PizzaHub Marketplace
+        </p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
           Explore the Menu
         </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
           Browse approved pizzas, sides, beverages, and desserts from local
           PizzaHub vendors.
         </p>

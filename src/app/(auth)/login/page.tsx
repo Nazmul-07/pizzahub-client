@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -215,6 +216,15 @@ export default function LoginPage() {
             Pick up where you left off. Find a new favorite, check your orders,
             or manage your PizzaHub account.
           </p>
+          <div className="relative aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md">
+            <Image
+              src="/images/hero-pizza.jpg"
+              alt="Freshly baked artisan pizza on PizzaHub"
+              fill
+              sizes="(min-width: 768px) 448px, 100vw"
+              className="object-cover"
+            />
+          </div>
           <Link
             href="/menu"
             className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"

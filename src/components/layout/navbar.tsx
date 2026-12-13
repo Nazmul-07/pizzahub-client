@@ -4,16 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  Pizza,
   User as UserIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
-import { getDashboardPathForRole } from "@/lib/dashboard-routes";
 import { cn } from "@/lib/utils";
-import { PizzaHubLogo } from "@/components/brand/pizzahub-logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -34,6 +34,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+
+function getDashboardPath(role?: string): string {
+  if (role === "admin") return "/admin";
+  if (role === "vendor") return "/vendor";
+  return "/customer";
+}
 
 function getProfilePath(role?: string): string {
   if (role === "vendor") return "/vendor/profile";
@@ -64,7 +70,7 @@ export function Navbar() {
     { href: "/", label: "Home" },
     { href: "/menu", label: "Menu" },
     ...(user
-      ? [{ href: getDashboardPathForRole(userRole), label: "Dashboard" }]
+      ? [{ href: getDashboardPath(userRole), label: "Dashboard" }]
       : []),
   ];
 
@@ -87,20 +93,25 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
           href="/"
-          className="flex items-center"
+          className="group flex items-center gap-2.5 text-lg font-bold tracking-tight text-foreground"
         >
-          <PizzaHubLogo />
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25 transition-transform duration-200 group-hover:scale-105">
+            <Pizza className="size-5" />
+          </span>
+          <span className="font-heading text-xl tracking-tight">
+            Pizza<span className="text-primary">Hub</span>
+          </span>
         </Link>
 
         {/* Desktop Nav */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 rounded-full border border-border/70 bg-card/80 p-1 shadow-2xs md:flex"
         >
           {navLinks.map((link) => {
             const isActive =
@@ -113,12 +124,11 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                  "rounded-full px-4 py-1.5 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-secondary text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {link.label}
@@ -130,14 +140,14 @@ export function Navbar() {
         {/* Desktop Auth Actions */}
         <div className="hidden items-center gap-2.5 md:flex">
           {isPending ? (
-            <Skeleton className="h-9 w-28 rounded-lg" />
+            <Skeleton className="h-9 w-32 rounded-full" />
           ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
                   <Button
-                    variant="ghost"
-                    className="h-10 gap-2.5 rounded-full pr-3 pl-1.5"
+                    variant="outline"
+                    className="h-10 gap-2 rounded-full border-border/80 bg-card pr-3 pl-1.5 shadow-2xs hover:bg-secondary/60"
                   />
                 }
               >
@@ -145,15 +155,18 @@ export function Navbar() {
                   {user.image ? (
                     <AvatarImage src={user.image} alt={user.name} />
                   ) : null}
-                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                  <AvatarFallback className="bg-secondary text-primary font-semibold">
+                    {getInitials(user.name)}
+                  </AvatarFallback>
                 </Avatar>
                 <span className="max-w-32 truncate text-sm font-medium">
                   {user.name}
                 </span>
+                <ChevronDown className="size-3.5 text-muted-foreground" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel className="flex flex-col gap-1 py-2">
+                  <DropdownMenuLabel className="flex flex-col gap-1 rounded-lg bg-muted/50 px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-semibold text-foreground">
                         {user.name}
@@ -174,7 +187,7 @@ export function Navbar() {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  render={<Link href={getDashboardPathForRole(userRole)} />}
+                  render={<Link href={getDashboardPath(userRole)} />}
                 >
                   <LayoutDashboard className="size-4" />
                   Dashboard
@@ -199,16 +212,22 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className={buttonVariants({ variant: "ghost", size: "default" })}
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "default" }),
+                  "rounded-full px-4",
+                )}
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className={buttonVariants({
-                  variant: "default",
-                  size: "default",
-                })}
+                className={cn(
+                  buttonVariants({
+                    variant: "default",
+                    size: "default",
+                  }),
+                  "rounded-full px-5 shadow-sm shadow-primary/20",
+                )}
               >
                 Get Started
               </Link>
@@ -222,18 +241,24 @@ export function Navbar() {
             <SheetTrigger
               render={
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon"
                   aria-label="Open navigation menu"
+                  className="rounded-xl bg-card"
                 />
               }
             >
               <Menu className="size-5" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-[min(86vw,20rem)]">
+            <SheetContent side="right" className="w-72">
               <SheetHeader className="border-b pb-4">
-                <SheetTitle className="flex items-center">
-                  <PizzaHubLogo />
+                <SheetTitle className="flex items-center gap-2">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <Pizza className="size-4" />
+                  </span>
+                  <span className="font-heading">
+                    Pizza<span className="text-primary">Hub</span>
+                  </span>
                 </SheetTitle>
               </SheetHeader>
 
@@ -255,9 +280,9 @@ export function Navbar() {
                         href={link.href}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
-                          "min-h-11 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
+                          "rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
                           isActive
-                            ? "bg-secondary text-primary"
+                            ? "bg-primary text-primary-foreground"
                             : "text-foreground hover:bg-muted",
                         )}
                       >
@@ -269,15 +294,15 @@ export function Navbar() {
 
                 <div className="border-t pt-4">
                   {isPending ? (
-                    <Skeleton className="h-10 w-full rounded-lg" />
+                    <Skeleton className="h-10 w-full rounded-xl" />
                   ) : user ? (
                     <div className="space-y-3">
-                      <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-2.5">
+                      <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-3">
                         <Avatar size="default">
                           {user.image ? (
                             <AvatarImage src={user.image} alt={user.name} />
                           ) : null}
-                          <AvatarFallback>
+                          <AvatarFallback className="bg-secondary text-primary font-semibold">
                             {getInitials(user.name)}
                           </AvatarFallback>
                         </Avatar>
@@ -295,7 +320,7 @@ export function Navbar() {
                         onClick={() => setMobileOpen(false)}
                         className={cn(
                           buttonVariants({ variant: "outline" }),
-                          "w-full justify-start",
+                          "w-full justify-start rounded-xl",
                         )}
                       >
                         <UserIcon className="size-4" />
@@ -303,7 +328,7 @@ export function Navbar() {
                       </Link>
                       <Button
                         variant="destructive"
-                        className="w-full justify-start"
+                        className="w-full justify-start rounded-xl"
                         onClick={handleSignOut}
                       >
                         <LogOut className="size-4" />
@@ -317,7 +342,7 @@ export function Navbar() {
                         onClick={() => setMobileOpen(false)}
                         className={cn(
                           buttonVariants({ variant: "outline" }),
-                          "w-full",
+                          "w-full rounded-xl",
                         )}
                       >
                         Sign In
@@ -327,7 +352,7 @@ export function Navbar() {
                         onClick={() => setMobileOpen(false)}
                         className={cn(
                           buttonVariants({ variant: "default" }),
-                          "w-full",
+                          "w-full rounded-xl",
                         )}
                       >
                         Get Started

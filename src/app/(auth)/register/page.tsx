@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -122,6 +123,15 @@ export default function RegisterPage() {
             Create an account to order from local kitchens or bring your own
             signature menu to PizzaHub.
           </p>
+          <div className="relative aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md">
+            <Image
+              src="/images/artisan-kitchen.jpg"
+              alt="Artisan pizza kitchen counter with fresh dough"
+              fill
+              sizes="(min-width: 1024px) 448px, 100vw"
+              className="object-cover"
+            />
+          </div>
           <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-background/75 p-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Store className="size-5" />

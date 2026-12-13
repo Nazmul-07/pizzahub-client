@@ -278,10 +278,10 @@ export default function VendorSubscriptionPage() {
 
           <CardContent className="flex-1 space-y-4">
             <div>
-              <p className="text-2xl font-bold text-foreground">
-                Configured Premium Plan
+              <p className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                $49.99
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Recurring subscription billed securely via Stripe Checkout.
               </p>
             </div>

@@ -15,15 +15,17 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/70 px-6 py-14 text-center">
-      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-primary">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/80 px-6 py-14 text-center shadow-xs">
+      <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-secondary text-primary shadow-xs">
         {icon ?? <Pizza className="size-6" />}
       </div>
-      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+      <h3 className="font-heading text-xl font-semibold text-foreground">
+        {title}
+      </h3>
+      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
-      {action ? <div className="mt-5">{action}</div> : null}
+      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }
