@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Loader2, Pizza, Store, User } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -331,6 +332,12 @@ export default function RegisterPage() {
                   `Create ${role === "vendor" ? "Vendor" : "Customer"} Account`
                 )}
               </Button>
+              <div className="flex w-full items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                Or continue with
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <GoogleSignInButton disabled={submitting} />
               <p className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
                 <Link

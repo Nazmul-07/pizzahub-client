@@ -29,6 +29,33 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Google OAuth
+
+To enable Google sign-up and sign-in, configure these server-side environment
+variables:
+
+```env
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+```
+
+In Google Cloud Console, add the app origin as an authorized JavaScript origin
+and add this authorized redirect URI:
+
+```text
+<BETTER_AUTH_URL>/api/auth/callback/google
+```
+
+For local development with the default app URL, the redirect URI is
+`http://localhost:3000/api/auth/callback/google`. Use the corresponding
+production `BETTER_AUTH_URL` for deployment. These credentials must remain
+server-side and should not use `NEXT_PUBLIC_` prefixes.
+
+Better Auth's existing account-linking verification safeguards remain enabled.
+A Google email match alone will not implicitly link an unverified local
+email/password account; those users can continue signing in with their existing
+password.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

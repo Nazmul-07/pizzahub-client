@@ -8,6 +8,7 @@ import { ArrowRight, Eye, EyeOff, Loader2, Pizza, ShieldCheck } from "lucide-rea
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPathForRole } from "@/lib/dashboard-routes";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -31,7 +32,8 @@ function getSafeRedirect(redirectParam: string | null): string | null {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const blockedParam = searchParams.get("error") === "blocked";
+  const errorParam = searchParams.get("error");
+  const blockedParam = errorParam === "blocked";
   const redirectTarget = getSafeRedirect(searchParams.get("redirect"));
 
   const [email, setEmail] = useState("");
@@ -41,7 +43,11 @@ function LoginForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(
     blockedParam
       ? "Your account has been blocked. Please contact support."
-      : null,
+      : errorParam === "google"
+        ? "Google sign in could not be completed. Please try again."
+        : errorParam === "invalid-role"
+          ? "Your account has an invalid role. Please contact support."
+          : null,
   );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -184,6 +190,19 @@ function LoginForm() {
               "Sign In"
             )}
           </Button>
+          <div className="flex w-full items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            Or continue with
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <GoogleSignInButton
+            disabled={submitting}
+            callbackURL={
+              redirectTarget
+                ? `/auth/callback?redirect=${encodeURIComponent(redirectTarget)}`
+                : "/auth/callback"
+            }
+          />
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link

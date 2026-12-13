@@ -8,12 +8,23 @@ const databaseUrl = process.env.DATABASE_URL;
 const databaseName = process.env.DATABASE_NAME;
 const authSecret = process.env.BETTER_AUTH_SECRET;
 const authUrl = process.env.BETTER_AUTH_URL;
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
 if (!databaseUrl || !databaseName || !authSecret || !authUrl) {
   throw new Error("Better Auth environment variables are missing");
 }
 
-const client = new MongoClient(databaseUrl);
+if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
+  throw new Error(
+    "Both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be configured to enable Google sign in",
+  );
+}
+
+const client = new MongoClient(databaseUrl, {
+  maxPoolSize: 10,
+});
+
 export const authDb = client.db(databaseName);
 
 export const auth = betterAuth({
@@ -29,6 +40,17 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
   },
+
+  ...(googleClientId && googleClientSecret
+    ? {
+        socialProviders: {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        },
+      }
+    : {}),
 
   user: {
     modelName: "users",
