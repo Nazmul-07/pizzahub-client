@@ -1,63 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PizzaHub
+
+PizzaHub is a pizza marketplace connecting customers with verified local kitchens. Customers can discover available menu items and place scheduled orders, while vendors manage menus and incoming orders through a dedicated dashboard.
+
+## Live Demo
+
+[Visit PizzaHub](https://pizzahub-client-tau.vercel.app)
+
+## Features
+
+- Browse approved pizzas, sides, beverages, and desserts.
+- Search and filter menu items by keyword, category, location, and price; sort results and navigate pages.
+- Register and sign in as a customer or vendor, with optional Google sign-in.
+- Place orders for a selected delivery date and review order status.
+- Vendor dashboard for submitting and managing menu items, handling orders, and viewing transactions.
+- Admin dashboard for reviewing menu submissions, managing users, and monitoring subscription transactions.
+- Free and Premium vendor plans, with Premium checkout through Stripe.
+- Responsive interface with customer, vendor, and admin areas.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router), React 19
+- **Language:** TypeScript
+- **Styling and UI:** Tailwind CSS 4, Base UI, shadcn/ui components
+- **Authentication:** Better Auth with MongoDB and optional Google OAuth
+- **Icons and notifications:** Lucide React, Sonner
+- **Deployment:** Vercel
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js (LTS recommended)
+- npm
+- MongoDB database
+- The PizzaHub API server (defaults to `http://localhost:5000`)
+
+### Install and run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env.local` file in the project root and configure the required values:
 
-## Learn More
+```env
+DATABASE_URL=your-mongodb-connection-string
+DATABASE_NAME=your-database-name
+BETTER_AUTH_SECRET=your-long-random-secret
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Google OAuth
-
-To enable Google sign-up and sign-in, configure these server-side environment
-variables:
+`NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_API_URL` default to the local URLs shown above. To enable Google sign-in, also set both server-side variables:
 
 ```env
 GOOGLE_CLIENT_ID=your-google-oauth-client-id
 GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
 ```
 
-In Google Cloud Console, add the app origin as an authorized JavaScript origin
-and add this authorized redirect URI:
+Configure the Google OAuth authorized redirect URI as `<BETTER_AUTH_URL>/api/auth/callback/google`. Keep secrets server-side; do not use `NEXT_PUBLIC_` prefixes for credentials.
 
-```text
-<BETTER_AUTH_URL>/api/auth/callback/google
-```
+To bootstrap an administrator account, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then run `node scripts/bootstrap-admin.mjs`. Optionally set `ADMIN_NAME` (defaults to `PizzaHub Admin`).
 
-For local development with the default app URL, the redirect URI is
-`http://localhost:3000/api/auth/callback/google`. Use the corresponding
-production `BETTER_AUTH_URL` for deployment. These credentials must remain
-server-side and should not use `NEXT_PUBLIC_` prefixes.
+## Scripts
 
-Better Auth's existing account-linking verification safeguards remain enabled.
-A Google email match alone will not implicitly link an unverified local
-email/password account; those users can continue signing in with their existing
-password.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No license is currently specified for this project.
